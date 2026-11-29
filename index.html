@@ -40,6 +40,10 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .phases li:first-child{border-top:0}
 .phases i{width:14px;height:14px;border-radius:4px;margin-top:4px}
 .phases b{display:block}.phases small{color:var(--dim);font-size:13.5px;line-height:1.35;display:block}
+.lossbar{position:relative;display:flex;height:8px;border-radius:4px;overflow:visible;margin:9px 0 3px}
+.lossbar span{height:8px}.lossbar span:first-child{border-radius:4px 0 0 4px}.lossbar span:last-child{border-radius:0 4px 4px 0}
+.lossbar b{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.losslbl{display:flex;font-size:12px;line-height:1.25;color:var(--dim)}.losslbl span{text-align:center;white-space:nowrap}.losslbl small{font-size:11px;display:inline}.losslbl .on{color:var(--ink);font-weight:600}
 .phases em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px;padding-top:1px}
 .foot{text-align:center;color:var(--dim);font-size:13px;margin-top:22px}
 .foot a{color:var(--dim)}
@@ -128,6 +132,13 @@ function hood(d){
   if(r.fc!=null)s+=`<line x1="${X(r.fc)}" x2="${X(r.fc)}" y1="${T}" y2="${T+ih}" stroke="var(--dim)" stroke-dasharray="2 3"/><text x="${X(r.fc)-4}" y="${T+11}" text-anchor="end" font-size="10.5" fill="var(--dim)">first crack</text>`;
   return s+'</svg>';
 }
+// weight-loss buckets (typical home/specialty ranges): light < 14 %, medium 14-17 %, dark > 17 %; scale 10-21 %
+function lossScale(v){
+  const lo=10,hi=21,B=[['Light',lo,14,'#dcbf8f'],['Medium',14,17,'#a8703f'],['Dark',17,hi,'#4a2616']];
+  const w=x=>(x/(hi-lo)*100).toFixed(2)+'%',pos=Math.min(hi,Math.max(lo,v));
+  return `<div class="lossbar">${B.map(b=>`<span style="width:${w(b[2]-b[1])};background:${b[3]}"></span>`).join('')}<b style="left:${w(pos-lo)}"></b></div>
+  <div class="losslbl">${B.map(b=>`<span style="width:${w(b[2]-b[1])}" class="${v>=b[1]&&v<b[2]||(b[0]=='Light'&&v<lo)||(b[0]=='Dark'&&v>=hi)?'on':''}">${b[0]}<br><small>${b[0]=='Light'?'under 14%':b[0]=='Dark'?'17% +':'14–17%'}</small></span>`).join('')}</div>`;
+}
 function render(d){
   if(!d||d.error){$('#app').innerHTML=`<p class="msg">Couldn't find this roast (${esc(d&&d.error)}).</p>`;return}
   const r=d.roast,where=[d.farm,d.region,d.country].filter(Boolean).join(', ');
@@ -153,7 +164,7 @@ function render(d){
       <li><i style="background:var(--dry)"></i><div><b>Drying</b><small>The green beans give up their water and turn pale yellow.</small></div><em>${mmss(r.dry)}</em></li>
       <li><i style="background:var(--brown)"></i><div><b>Browning</b><small>Sugars caramelise and the flavours build. Smells like toast and fresh bread.</small></div><em>${mmss(browning)}</em></li>
       <li><i style="background:var(--dev)"></i><div><b>Development</b><small>From first crack to done. Short keeps it bright and fruity; longer makes it sweeter and rounder.</small></div><em>${mmss(devS)}</em></li>
-      ${r.loss!=null?`<li><i style="box-sizing:border-box;border:2px solid var(--dim)"></i><div><b>Weight loss</b><small>How much lighter the beans came out, mostly water cooked off. More loss means a darker roast.</small></div><em>${r.loss.toFixed(1)}%</em></li>`:''}
+      ${r.loss!=null?`<li><i style="box-sizing:border-box;border:2px solid var(--dim)"></i><div><b>Weight loss</b><small>How much lighter the beans came out, mostly water cooked off. More loss means a darker roast.</small>${lossScale(r.loss)}</div><em>${r.loss.toFixed(1)}%</em></li>`:''}
     </ul>
     ${hood(d)?`<div class="hood"><h3>Under the hood</h3>
       <p>How fast the beans were heating up, and how hard the heater was working. A smooth, steady fall in the purple line is the goal.</p>

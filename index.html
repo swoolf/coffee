@@ -153,6 +153,7 @@ function render(d){
       <li><i style="background:var(--dry)"></i><div><b>Drying</b><small>The green beans give up their water and turn pale yellow.</small></div><em>${mmss(r.dry)}</em></li>
       <li><i style="background:var(--brown)"></i><div><b>Browning</b><small>Sugars caramelise and the flavours build. Smells like toast and fresh bread.</small></div><em>${mmss(browning)}</em></li>
       <li><i style="background:var(--dev)"></i><div><b>Development</b><small>From first crack to done. Short keeps it bright and fruity; longer makes it sweeter and rounder.</small></div><em>${mmss(devS)}</em></li>
+      ${r.loss!=null?`<li><i style="box-sizing:border-box;border:2px solid var(--dim)"></i><div><b>Weight loss</b><small>How much lighter the beans came out, mostly water cooked off. More loss means a darker roast.</small></div><em>${r.loss.toFixed(1)}%</em></li>`:''}
     </ul>
     ${hood(d)?`<div class="hood"><h3>Under the hood</h3>
       <p>How fast the beans were heating up, and how hard the heater was working. A smooth, steady fall in the purple line is the goal.</p>

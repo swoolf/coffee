@@ -2,7 +2,7 @@
 # profile,ethiopia_duromina_aba_bulgu_v1.1
 # control,BT
 # bean,Ethiopia Duromina Aba Bulgu
-# batch_g,286
+# batch_g,275
 # roasted_g,241
 # cascade,etKp=0.900,etKi=0.0200,etKd=0.00,btKp=3.000,btKi=0.0250,btKd=0.00,ffTau=3.50,hMin=0,hMax=100,hSlew=0.0
 # events,CHARGE@0,FCs@438,DROP@556

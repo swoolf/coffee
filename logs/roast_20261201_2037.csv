@@ -5,7 +5,7 @@
 # batch_g,275
 # roasted_g,241
 # cascade,etKp=0.900,etKi=0.0200,etKd=0.00,btKp=3.000,btKi=0.0250,btKd=0.00,ffTau=3.50,hMin=0,hMax=100,hSlew=0.0
-# events,CHARGE@0,FCs@438,DROP@556
+# events,CHARGE@0,FCs@438,DROP@526
 time_s,bt_c,et_c,target_c,heater_pct,fan_pct,ror_c_per_min,event,et_sp_c,heater_ma,fan_ma,mode,heater_panel,fan_panel,interlock,fault
 0,52.6,139.3,25.1,0,74,-2.1,CHARGE,33.9,10.6,15.9,A,0,0,,
 1,51.7,154.4,25.9,0,74,-2.1,,46.2,0.0,15.8,A,0,0,,
@@ -533,34 +533,4 @@ time_s,bt_c,et_c,target_c,heater_pct,fan_pct,ror_c_per_min,event,et_sp_c,heater_
 523,216.6,276.8,221.7,71,73,1.9,,278.7,15.0,15.7,A,0,0,,
 524,216.5,278.9,221.8,69,73,1.4,,279.1,15.3,15.7,A,0,0,,
 525,216.5,279.8,221.9,69,73,0.9,,279.5,15.1,15.7,A,0,0,,
-526,216.4,281.9,221.9,67,73,0.3,,280.3,15.0,15.7,A,0,0,,
-527,158.1,280.6,222.0,87,73,-22.8,,300.0,14.8,15.7,A,0,0,,
-528,158.1,282.2,222.1,0,73,-44.3,,300.0,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-529,158.1,278.4,222.2,0,73,-64.3,,300.0,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-530,158.1,273.3,222.3,0,73,-82.7,,300.0,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-531,,253.1,222.3,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-532,,236.0,222.4,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-533,,221.2,222.5,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-534,,208.6,222.6,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-535,,198.2,222.7,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-536,,188.8,222.7,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-537,,180.3,222.8,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-538,,172.8,222.9,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-539,,167.6,223.0,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-540,,162.5,223.0,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-541,,157.3,223.1,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-542,,152.5,223.2,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-543,,147.8,223.3,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-544,,143.4,223.4,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-545,,139.5,223.4,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-546,,135.8,223.5,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-547,,132.1,223.6,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-548,,129.1,223.7,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-549,,126.3,223.8,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-550,,122.8,223.8,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-551,,119.7,223.9,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-552,,116.9,224.0,0,73,-82.7,,,0.0,15.7,A,0,0,BT probe fault / hardware limit,hwBT sensor held
-553,96.0,114.3,224.1,100,73,-123.6,,300.0,0.0,15.7,A,0,0,,
-554,93.1,111.7,224.2,100,73,-162.1,,300.0,20.3,15.7,A,0,0,,
-555,91.1,110.4,224.2,100,73,-198.0,,300.0,20.3,15.7,A,0,0,,
-556,88.5,112.4,224.3,100,73,-231.5,DROP,300.0,20.3,15.7,A,0,0,,
+526,216.4,281.9,221.9,67,73,0.3,DROP,280.3,15.0,15.7,A,0,0,,

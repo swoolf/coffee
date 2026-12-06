@@ -53,7 +53,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .nerd h3{font-size:14px;margin:14px 0 4px}.nerd table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .nerd td{padding:2px 6px 2px 0;border-bottom:1px solid var(--line);vertical-align:top}.nerd td:last-child{text-align:right;white-space:nowrap}
 .nerd .flag{margin:2px 0}.nerd .ok{color:var(--dim)}.nerd .spark{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
-.nerd .read p{margin:6px 0}.nerd .read ul{margin:4px 0;padding-left:18px}
+.nerd .sum{font-size:15px;line-height:1.5;margin:4px 0 10px}.nerd .read p{margin:6px 0}.nerd .read ul{margin:4px 0;padding-left:18px}
 .foot{text-align:center;color:var(--dim);font-size:13px;margin-top:22px}
 .foot a{color:var(--dim)}
 .video{display:block;text-align:center;margin:14px auto 0;max-width:320px;padding:12px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
@@ -163,6 +163,7 @@ function nerd(d){const n=d.nerd;if(!n||n.error||!n.start)return '';
     s=n.start,m=n.smoothness,k=n.tracking,a=n.air;
   return `<button class="nerdbtn" onclick="this.nextElementSibling.classList.toggle('on')">Roast nerd stats</button>
   <div class="nerd card">
+    ${n.summary?`<p class="sum">${esc(n.summary)}</p>`:''}
     ${n.read?`<h3>Read</h3><div class="read">${nerdMd(n.read)}</div>`:''}
     <h3>Flags</h3>${n.flags.length?n.flags.map(f=>`<p class="flag">• ${esc(f.txt)}</p>`).join(''):'<p class="ok">None. Smooth roast.</p>'}
     <h3>Start (charge to 1:30)</h3><table>${row('RoR at 1:00',cm(s.ror_1min))+row('Inlet air at 0:30',c(s.et_30s))+row('Max air setpoint, first 90 s',c(s.et_sp_max_90s))+

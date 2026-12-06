@@ -48,6 +48,12 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .lossticks span{position:absolute;top:2px;transform:translateX(-50%)}.lossticks span:first-child{transform:none}.lossticks span:last-child{transform:translateX(-100%)}
 .losslbl{position:relative;height:16px;font-size:12px;color:var(--dim)}.losslbl span{position:absolute;transform:translateX(-50%);white-space:nowrap}.losslbl span:first-child{left:0!important;transform:none}.losslbl span:last-child{left:auto!important;right:0;transform:none}.losslbl .on{color:var(--ink);font-weight:700}
 .phases em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px;padding-top:1px}
+.nerdbtn{display:block;margin:18px auto 0;font:inherit;font-size:12px;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.nerd{display:none;text-align:left;font-size:13px;line-height:1.45}.nerd.on{display:block}
+.nerd h3{font-size:14px;margin:14px 0 4px}.nerd table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.nerd td{padding:2px 6px 2px 0;border-bottom:1px solid var(--line);vertical-align:top}.nerd td:last-child{text-align:right;white-space:nowrap}
+.nerd .flag{margin:2px 0}.nerd .ok{color:var(--dim)}.nerd .spark{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.nerd .read p{margin:6px 0}.nerd .read ul{margin:4px 0;padding-left:18px}
 .foot{text-align:center;color:var(--dim);font-size:13px;margin-top:22px}
 .foot a{color:var(--dim)}
 .video{display:block;text-align:center;margin:14px auto 0;max-width:320px;padding:12px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
@@ -149,6 +155,25 @@ function lossScale(v){
   <div class="lossticks">${[11,13,14,17,19].map(t=>`<span style="left:${p(t)}">${t}%</span>`).join('')}</div>
   <div class="losslbl">${LOSS.map((b,i)=>`<span style="left:${p((b[1]+b[2])/2)}" class="${i==on?'on':''}">${b[0]}</span>`).join('')}</div>`;
 }
+function nerdMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(b=>/^\s*[-*] /.test(b)?
+  '<ul>'+b.split('\n').filter(l=>l.trim()).map(l=>'<li>'+l.replace(/^\s*[-*] /,'')+'</li>').join('')+'</ul>':'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('')}
+function nerd(d){const n=d.nerd;if(!n||n.error||!n.start)return '';
+  const c=v=>v==null?'–':(+v).toFixed(0)+' °C',cm=v=>v==null?'–':(+v).toFixed(0)+' °C/min',sg=v=>v==null?'–':(v>0?'+':'')+(+v).toFixed(1)+' °C',
+    pc=v=>v==null?'–':(+v).toFixed(0)+'%',ts=t=>t==null?'–':mmss(t),row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,
+    s=n.start,m=n.smoothness,k=n.tracking,a=n.air;
+  return `<button class="nerdbtn" onclick="this.nextElementSibling.classList.toggle('on')">Roast nerd stats</button>
+  <div class="nerd card">
+    ${n.read?`<h3>Read</h3><div class="read">${nerdMd(n.read)}</div>`:''}
+    <h3>Flags</h3>${n.flags.length?n.flags.map(f=>`<p class="flag">• ${esc(f.txt)}</p>`).join(''):'<p class="ok">None. Smooth roast.</p>'}
+    <h3>Start (charge to 1:30)</h3><table>${row('RoR at 1:00',cm(s.ror_1min))+row('Inlet air at 0:30',c(s.et_30s))+row('Max air setpoint, first 90 s',c(s.et_sp_max_90s))+
+      row('Heater, first minute',pc(s.heater_mean_0_60s))+row('BT vs profile at 0:30 / 1:00 / 1:30',[s.bt_vs_profile_30s,s.bt_vs_profile_1min,s.bt_vs_profile_90s].map(sg).join(' / '))}</table>
+    <h3>Rate of rise, every 30 s from 1:00</h3><p class="spark">${n.ror_series.map(x=>x[1]==null?'·':x[1]).join(' → ')} °C/min</p>
+    <table>${row('Bumps after 2:00 (RoR going back up)',m.bumps.length?m.bumps.map(b=>ts(b[0])+' +'+b[1]).join(', '):'none')+row('Bump total',cm(m.bump_sum))+
+      row('Biggest 30 s fall',m.biggest_drop?cm(m.biggest_drop[1])+' at '+ts(m.biggest_drop[0]):'–')+row('Lowest RoR, 2 min before FC',cm(m.min_ror_2min_before_fc))+row('RoR at first crack',cm(m.ror_at_fc))}</table>
+    <h3>Tracking (BT minus profile, mean)</h3><table>${row('0:00–2:00',sg(k.mean_err_0_2))+row('2:00–5:00',sg(k.mean_err_2_5))+row('5:00–first crack',sg(k.mean_err_5_fc))+row('First crack–drop',sg(k.mean_err_fc_drop))}</table>
+    <h3>Air and heater</h3><table>${row('Air minus beans at 3:00 / 5:00 / FC',[a.et_minus_bt_3min,a.et_minus_bt_5min,a.et_minus_bt_fc].map(c).join(' / '))+row('Heater mean / swing (sd) from 1:00',pc(a.heater_mean)+' / '+pc(a.heater_swing_sd))+
+      row('Probe held / bad',n.probe.held_s+' s / '+n.probe.bad_s+' s')}</table>
+  </div>`}
 function render(d){
   if(!d||d.error){$('#app').innerHTML=`<p class="msg">Couldn't find this roast (${esc(d&&d.error)}).</p>`;return}
   const r=d.roast,where=[d.farm,d.region,d.country].filter(Boolean).join(', ');
@@ -184,7 +209,8 @@ function render(d){
   ${howCard()}
   <p class="foot">${d.supplier?`Green coffee from ${d.url?`<a href="${esc(d.url)}">${esc(d.supplier)}</a>`:esc(d.supplier)} · `:''}roasted at home<br>
     <a href="logs/roast_${encodeURIComponent(R)}.csv">Full roast data (CSV)</a> · <a href="./">All roasts</a></p>
-  <a class="video" href="https://www.youtube.com/watch?v=nu-5udv0YCg" target="_blank" rel="noopener">&#9654;&nbsp; Watch the roaster in action</a>`;
+  <a class="video" href="https://www.youtube.com/watch?v=nu-5udv0YCg" target="_blank" rel="noopener">&#9654;&nbsp; Watch the roaster in action</a>
+  ${nerd(d)}`;
   wireHow();
 }
 

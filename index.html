@@ -58,7 +58,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .foot a{color:var(--dim)}
 .video{display:block;text-align:center;margin:14px auto 0;max-width:320px;padding:12px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
 .list a{color:var(--ink)}.list em a{color:var(--dim);font-size:13px}
-.cname{font-size:19px;font-weight:700;margin:0}.cwhere{color:var(--dim);margin:2px 0 8px;font-size:14.5px}.cnotes{margin:10px 0 0;font-size:15px;line-height:1.45}.cmeta{color:var(--dim);font-size:13.5px;margin:8px 0 0}.cmeta a{color:var(--ink)}.shelf .chips{margin:0}.rq,.form button{margin-top:12px;font:inherit;font-weight:650;font-size:15px;padding:10px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}.form button:disabled{opacity:.5}.form{display:flex;flex-direction:column;gap:8px;margin-top:10px}.form input,.form textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.form textarea{min-height:80px;resize:vertical}.form button{align-self:flex-start;margin-top:2px}@media (min-width:760px){body.listpage .wrap{max-width:1180px}body.listpage{padding:24px 28px 48px}.shelfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:28px}.shelfgrid .card{margin-top:0}.rgroups{columns:2;column-gap:16px}.rgroups .card{break-inside:avoid;display:inline-block;width:100%;box-sizing:border-box;margin:0 0 16px}body.listpage .logo{width:96px;height:96px}}@media (min-width:1100px){.shelfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.rgroups{columns:3}}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.thanks{margin:12px 0 0;font-weight:600}
+.cname{font-size:19px;font-weight:700;margin:0}.cwhere{color:var(--dim);margin:2px 0 8px;font-size:14.5px}.cnotes{margin:10px 0 0;font-size:15px;line-height:1.45}.cmeta{color:var(--dim);font-size:13.5px;margin:8px 0 0}.cmeta a{color:var(--ink)}.shelf .chips{margin:0}.rq,.form button{margin-top:12px;font:inherit;font-weight:650;font-size:15px;padding:10px 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}.form button:disabled{opacity:.5}.form{display:flex;flex-direction:column;gap:8px;margin-top:10px}.form input,.form textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.form textarea{min-height:80px;resize:vertical}.form button{align-self:flex-start;margin-top:2px}@media (min-width:760px){body.listpage .wrap{max-width:1180px}body.listpage{padding:24px 28px 48px}.shelfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:28px}.shelfgrid .card{margin-top:0}.rgroups{columns:2;column-gap:16px}.rgroups .card{break-inside:avoid;display:inline-block;width:100%;box-sizing:border-box;margin:0 0 16px}body.listpage .logo{width:96px;height:96px}}@media (min-width:1100px){.shelfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.rgroups{columns:3}}.cnt{margin:-4px 0 0;font-size:13px;color:var(--dim);min-height:0}.cnt:empty{display:none}.cnt.over{color:#c0392b;font-weight:600}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.thanks{margin:12px 0 0;font-weight:600}
 .msg{text-align:center;color:var(--dim);margin-top:30px}
 </style>
 </head>
@@ -216,6 +216,14 @@ function render(d){
 }
 
 const INBOX='https://script.google.com/macros/s/AKfycbwdtnraCj_b5Tl7gpWm5lTJz2hAPJcqM0ZAAEFa8KnqJsw2Bsv38ayROJyd4aaW7HaT/exec';
+const NOTE_MAX=5000;   // same cap as Code.gs inboxAdd_ and the hub's inbox collect
+// live count under a note box: shown near the cap, red + Send disabled past it (no silent cut on paste or dictation)
+function wireCount(f){const t=f.elements.text,c=f.querySelector('.cnt'),b=f.querySelector('button');
+  const upd=()=>{const n=t.value.trim().length,over=n-NOTE_MAX;
+    c.textContent=over>0?`Too long by ${over.toLocaleString()} characters (max ${NOTE_MAX.toLocaleString()}). Please shorten it, or send it in two parts.`
+      :n>NOTE_MAX*0.8?`${n.toLocaleString()} / ${NOTE_MAX.toLocaleString()} characters`:'';
+    c.classList.toggle('over',over>0);b.disabled=over>0};
+  t.addEventListener('input',upd);upd();return()=>t.value.trim().length<=NOTE_MAX}
 // forms post to the Apps Script inbox; no-cors = we can't read the reply, so a sent form just says thanks
 function sendInbox(f,fields,done){
   if(f.elements.website&&f.elements.website.value)return;
@@ -237,18 +245,18 @@ function wireShelf(){document.querySelectorAll('button.rq').forEach(b=>b.onclick
   const slug=b.dataset.c,box=document.getElementById('rq_'+slug);b.style.display='none';
   box.innerHTML=`<form class="form"><input name="name" placeholder="Your name" maxlength="60" required>
     <input name="contact" placeholder="How to reach you (optional)" maxlength="100">
-    <textarea name="text" placeholder="Anything else? e.g. for espresso, half a pound, by next weekend" maxlength="1000"></textarea>
+    <textarea name="text" placeholder="Anything else? e.g. for espresso, half a pound, by next weekend"></textarea><p class="cnt" aria-live="polite"></p>
     <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="submit">Send request</button></form>`;
-  const f=box.querySelector('form');f.elements.name.focus();
-  f.onsubmit=e=>{e.preventDefault();sendInbox(f,{kind:'request',coffee:slug,name:f.elements.name.value.trim(),contact:f.elements.contact.value.trim(),text:f.elements.text.value.trim()},
+  const f=box.querySelector('form'),fits=wireCount(f);f.elements.name.focus();
+  f.onsubmit=e=>{e.preventDefault();if(!fits())return;sendInbox(f,{kind:'request',coffee:slug,name:f.elements.name.value.trim(),contact:f.elements.contact.value.trim(),text:f.elements.text.value.trim()},
     ok=>{box.innerHTML=ok?`<p class="thanks">Thanks${f.elements.name.value.trim()?', '+esc(f.elements.name.value.trim().split(' ')[0]):''}! I'll be in touch.</p>`:'<p class="thanks">Couldn\'t send. Try again later?</p>'})}})}
 function howCard(){return !INBOX?'':`<div class="card" id="how"><h2>How was it?</h2>
-  <form class="form"><textarea name="text" placeholder="How did you brew it, and how did it taste?" maxlength="1000" required></textarea>
+  <form class="form"><textarea name="text" placeholder="How did you brew it, and how did it taste?" required></textarea><p class="cnt" aria-live="polite"></p>
   <input name="name" placeholder="Your name (optional)" maxlength="60"><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button type="submit">Send</button></form></div>`}
-function wireHow(){const box=document.getElementById('how');if(!box)return;const f=box.querySelector('form');
-  f.onsubmit=e=>{e.preventDefault();if(!f.elements.text.value.trim())return;
+function wireHow(){const box=document.getElementById('how');if(!box)return;const f=box.querySelector('form'),fits=wireCount(f);
+  f.onsubmit=e=>{e.preventDefault();if(!f.elements.text.value.trim()||!fits())return;
     sendInbox(f,{kind:'feedback',r:R,name:f.elements.name.value.trim(),text:f.elements.text.value.trim()},
       ok=>{f.outerHTML=ok?'<p class="thanks">Thank you! It goes straight into my roast notes.</p>':'<p class="thanks">Couldn\'t send. Try again later?</p>'})}}
 

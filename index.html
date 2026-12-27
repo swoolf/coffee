@@ -209,7 +209,7 @@ function render(d){
   </div>
   ${howCard()}
   <p class="foot">${d.supplier?`Green coffee from ${d.url?`<a href="${esc(d.url)}">${esc(d.supplier)}</a>`:esc(d.supplier)} · `:''}roasted at home<br>
-    <a href="logs/roast_${encodeURIComponent(R)}.csv">Full roast data (CSV)</a> · <a href="./">All roasts</a></p>
+    <a href="logs/roast_${encodeURIComponent(R)}.csv">Full roast data (CSV)</a> · <a href="./">All roasts</a>${INBOX?"<br>Opening this card lets Sam know, with a rough location (city).":""}</p>
   <a class="video" href="https://www.youtube.com/watch?v=nu-5udv0YCg" target="_blank" rel="noopener">&#9654;&nbsp; Watch the roaster in action</a>
   <a class="video" href="https://www.youtube.com/watch?v=Sq-P4WIztII" target="_blank" rel="noopener">&#9654;&nbsp; Watch the roaster deep dive</a>
   ${nerd(d)}`;
@@ -261,6 +261,20 @@ function wireHow(){const box=document.getElementById('how');if(!box)return;const
     sendInbox(f,{kind:'feedback',r:R,name:f.elements.name.value.trim(),text:f.elements.text.value.trim()},
       ok=>{f.outerHTML=ok?'<p class="thanks">Thank you! It goes straight into my roast notes.</p>':'<p class="thanks">Couldn\'t send. Try again later?</p>'})}}
 
+// Tell the owner a card was opened (Code.gs kind=open emails him): roast, coffee, and city/region/country looked up
+// from the visitor's network by GeoJS. The IP itself is never sent on, and the card's footer says this happens.
+// Not sent for reloads, back/forward, taps from our own roast list, or automated browsers.
+function pingOpen(d){
+  if(!INBOX||!d||d.error||navigator.webdriver)return;
+  const nav=(performance.getEntriesByType('navigation')[0]||{}).type;
+  if(nav&&nav!=='navigate')return;
+  try{if(document.referrer&&new URL(document.referrer).host===location.host)return}catch(e){}
+  const send=g=>fetch(INBOX,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({kind:'open',r:R,
+    name:d.coffee||'',place:[g.city,g.region,g.country].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')})}).catch(()=>{});
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);   // slow or blocked lookup: ping without a place
+  fetch('https://get.geojs.io/v1/ip/geo.json',{signal:c.signal,referrerPolicy:'no-referrer'}).then(x=>x.ok?x.json():{}).catch(()=>({}))
+    .then(g=>{clearTimeout(t);send(g||{})})}
+
 function fmtDate(id){const m=/^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)/.exec(id);if(!m)return id;
   return MON[+m[2]-1].slice(0,3)+' '+(+m[3])+', '+m[1]}
 function renderList(all,showShort){
@@ -280,7 +294,7 @@ function renderList(all,showShort){
 }
 if(!R)Promise.all([fetch('roasts.json').then(x=>x.json()),fetch('coffees.json').then(x=>x.ok?x.json():[]).catch(()=>[])]).then(([a,c])=>{window.SHELF=c;renderList(a)}).catch(e=>render({error:String(e.message||e)}));
 else if(!/^[0-9]{8}_[0-9]{4}$/.test(R))render({error:'bad roast id'});
-else fetch('r/'+R+'.json').then(x=>{if(!x.ok)throw new Error('not found');return x.json()}).then(render).catch(e=>render({error:String(e.message||e)}));
+else fetch('r/'+R+'.json').then(x=>{if(!x.ok)throw new Error('not found');return x.json()}).then(d=>{render(d);pingOpen(d)}).catch(e=>render({error:String(e.message||e)}));
 </script>
 </body>
 </html>
